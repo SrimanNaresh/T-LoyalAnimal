@@ -149,6 +149,7 @@ export default function HistoryReportDay({ dateLabel, isToday, open, onToggle, v
                       <th className={th}>Medicine</th>
                       <th className={th}>M / A / E / N</th>
                       <th className={th}>AF / BF</th>
+                      <th className={th}>Dosage</th>
                       <th className={th}>Days</th>
                     </tr>
                   </thead>
@@ -159,6 +160,7 @@ export default function HistoryReportDay({ dateLabel, isToday, open, onToggle, v
                         <td className={`${td} font-medium`}>{it.MedicineName}</td>
                         <td className={td}><Value v={it.Frequency} /></td>
                         <td className={td}><Value v={it.Instructions} /></td>
+                        <td className={td}><Value v={it.Dosage} /></td>
                         <td className={td}><Value v={it.Duration} /></td>
                       </tr>
                     ))}

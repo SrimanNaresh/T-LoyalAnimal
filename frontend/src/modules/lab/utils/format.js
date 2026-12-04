@@ -1,4 +1,7 @@
-export const ymd = (v) => (v ? String(v).slice(0, 10) : '');
+import { dayKey } from '../../../utils/localDate.js';
+
+// Day of a date or timestamp from the API (timestamps in the browser's own day).
+export const ymd = (v) => dayKey(v);
 
 export function fmtDate(v) {
   const s = ymd(v);

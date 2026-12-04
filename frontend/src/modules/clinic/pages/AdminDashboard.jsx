@@ -9,7 +9,7 @@ import { Spinner, EmptyState } from '../../../components/ui.jsx';
 import { patientApi, employeeApi, userApi, confirmApi, prescriptionApi, billingApi } from '../api.js';
 import { linkApi } from '../../../api/client.js';
 import { QuickActionsPanel } from '../components/DashboardKit.jsx';
-import { localDateKey } from '../../../utils/localDate.js';
+import { localDateKey, dayKey } from '../../../utils/localDate.js';
 
 const today = () => localDateKey();
 const firstOfMonth = () => {
@@ -75,7 +75,7 @@ export default function AdminDashboard() {
       setMedications(m);
       setUsers(u);
       setQueue(c);
-      setPrescriptionsToday(pr.filter((x) => (x.CreatedAt || '').slice(0, 10) === today()).length);
+      setPrescriptionsToday(pr.filter((x) => dayKey(x.CreatedAt) === today()).length);
       setRevenueToday(billToday.totalAmount || 0);
       setRevenueMonth(billMonth.totalAmount || 0);
       setLoading(false);

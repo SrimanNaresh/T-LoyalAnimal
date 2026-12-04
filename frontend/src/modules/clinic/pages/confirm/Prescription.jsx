@@ -23,7 +23,7 @@ const TIMINGS = [
   { full: 'Night', short: 'N' },
 ];
 const FOOD = ['AF', 'BF']; // AF = After Food, BF = Before Food
-const emptyItem = { medicineName: '', timing: [], food: [], days: '' };
+const emptyItem = { medicineName: '', timing: [], food: [], dosage: '', days: '' };
 // M/A/E/N -> "1-0-0-1" style code for the printed prescription table.
 const timingToCode = (timing) => TIMINGS.map((t) => (timing.includes(t.full) ? '1' : '0')).join('-');
 const fmt = (d) => (d ? new Date(d).toLocaleString() : '-');
@@ -188,6 +188,7 @@ export default function Prescription() {
       medicineName: item.MedicineName || '',
       timing: item.Frequency ? item.Frequency.split(',').map((value) => value.trim()).filter(Boolean) : [],
       food: item.Instructions ? item.Instructions.split(',').map((value) => value.trim()).filter((value) => FOOD.includes(value)) : [],
+      dosage: item.Dosage || '',
       days: item.Duration?.match(/\d+/)?.[0] || '',
     })) : [{ ...emptyItem }]);
     setNextVisitDate(prescription.NextVisitDate ? prescription.NextVisitDate.slice(0, 10) : '');
@@ -209,6 +210,7 @@ export default function Prescription() {
       MedicineName: it.medicineName.trim(),
       Frequency: it.timing.join(', '),
       Instructions: it.food.join(', '),
+      Dosage: it.dosage.trim(),
       Duration: it.days ? `${it.days} day(s)` : '',
     }));
   const todaysVitals = history?.vitals?.find((v) => dateKey(v.RecordedAt) === currentDateKey()) || null;
@@ -296,6 +298,7 @@ export default function Prescription() {
           medicineName: it.medicineName.trim(),
           frequency: it.timing.join(', '),
           instructions: it.food.join(', '),
+          dosage: it.dosage.trim(),
           duration: it.days ? `${it.days} day(s)` : '',
         }));
       if (editingPrescription) {
@@ -328,7 +331,7 @@ export default function Prescription() {
   const buildWhatsAppMessage = () => {
     const medLines = items
       .filter((it) => it.medicineName.trim())
-      .map((it) => `- ${it.medicineName.trim()} (${timingToCode(it.timing)}, ${it.food[0] || '-'}, ${it.days ? `${it.days} day(s)` : '-'})`)
+      .map((it) => `- ${it.medicineName.trim()} (${timingToCode(it.timing)}, ${it.food[0] || '-'}, ${it.dosage.trim() ? `${it.dosage.trim()}, ` : ''}${it.days ? `${it.days} day(s)` : '-'})`)
       .join('\n');
 
     return [
@@ -702,6 +705,7 @@ export default function Prescription() {
                     <div className="flex-1">Medicine</div>
                     <div className="w-[180px] text-brand-600">M / A / E / N *</div>
                     <div className="w-[100px] text-amber-600">AF / BF *</div>
+                    <div className="w-[110px]">Dosage</div>
                     <div className="w-[90px]">Days *</div>
                     <div className="w-[68px]" />
                   </div>
@@ -755,6 +759,17 @@ export default function Prescription() {
                                   {f}
                                 </label>
                               ))}
+                            </div>
+
+                            {/* Dosage (optional, free text, e.g. 1 tab / 5 ml) */}
+                            <div className="w-[110px] shrink-0">
+                              <input
+                                type="text"
+                                className="input"
+                                value={it.dosage}
+                                onChange={(e) => updateItem(i, 'dosage', e.target.value)}
+                                placeholder="Dosage"
+                              />
                             </div>
 
                             {/* Days */}

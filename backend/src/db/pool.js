@@ -3,6 +3,18 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+// Every timestamp column is filled by the database server's own clock
+// (GETDATE() / SYSDATETIME()), which is India time. The driver reads those
+// DATETIME values as if they were UTC, so screens showed them 5½ hours late
+// (20:45 came out as 02:15 AM the next day). Turn each one back into the real
+// moment by taking the server's UTC offset off. DATE columns are untouched.
+// DB_UTC_OFFSET_MINUTES overrides the offset (India: +330).
+const DB_UTC_OFFSET_MS = (Number(process.env.DB_UTC_OFFSET_MINUTES ?? 330) || 0) * 60 * 1000;
+const fromServerClock = (v) => (v instanceof Date ? new Date(v.getTime() - DB_UTC_OFFSET_MS) : v);
+for (const type of [sql.TYPES.DateTime, sql.TYPES.DateTime2, sql.TYPES.SmallDateTime]) {
+  sql.valueHandler.set(type, fromServerClock);
+}
+
 // Read fresh each time a pool is built (not a module-level constant) so a
 // runtime connection-details change (see routes/dbConfig.js) takes effect on
 // the next getPool() call without restarting the process.

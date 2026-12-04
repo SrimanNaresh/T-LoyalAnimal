@@ -5,7 +5,7 @@ import LetterPadBoundView from '../../components/LetterPadBoundView.jsx';
 import { useToast } from '../../../../hooks/useToast.js';
 import { clinicApi, confirmApi, vitalApi, prescriptionApi, patientApi } from '../../api.js';
 import { PARAMETER_TYPES, DEFAULT_FONT_SIZE, MIN_FONT_SIZE, MAX_FONT_SIZE, A4, sheetSize, sheetFontSize, LABEL_TYPE } from '../../config/letterPadParameters.js';
-import { localDateKey } from '../../../../utils/localDate.js';
+import { localDateKey, dayKey } from '../../../../utils/localDate.js';
 
 const todayStr = () => localDateKey();
 
@@ -209,7 +209,7 @@ export default function LetterPadPrescription() {
         patientApi.get(row.PatientId).catch(() => null),
       ]);
       setBoundVitals(vitals?.[0] || null);
-      const todaysRx = history?.prescriptions?.find((p) => (p.CreatedAt || '').slice(0, 10) === todayStr());
+      const todaysRx = history?.prescriptions?.find((p) => dayKey(p.CreatedAt) === todayStr());
       setBoundMeds(todaysRx?.items || []);
       setBoundRx(todaysRx || null);
       if (patient) setSelectedPatient({ ...row, ...patient }); // full pet record for the Patient parameters

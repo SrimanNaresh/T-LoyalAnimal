@@ -6,7 +6,7 @@ import {
 import { Spinner, EmptyState } from '../../../components/ui.jsx';
 import { StatCards, DashTabs, QueueSteps, QuickActionsPanel } from '../components/DashboardKit.jsx';
 import { patientApi, confirmApi, vitalApi } from '../api.js';
-import { localDateKey } from '../../../utils/localDate.js';
+import { localDateKey, dayKey } from '../../../utils/localDate.js';
 
 const today = () => localDateKey();
 const fmtTime = (d) => (d ? new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-');
@@ -49,7 +49,7 @@ export default function ReceptionDashboard() {
     });
   }, []);
 
-  const newToday = patients.filter((p) => (p.CreatedAt || '').slice(0, 10) === today()).length;
+  const newToday = patients.filter((p) => dayKey(p.CreatedAt) === today()).length;
   const counts = {
     Confirm: queue.filter((q) => q.Status === 'Confirm').length,
     'Pre-Examine': queue.filter((q) => q.Status === 'Pre-Examine').length,

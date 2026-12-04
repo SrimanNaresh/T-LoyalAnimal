@@ -6,7 +6,7 @@ import {
 import { Spinner, EmptyState } from '../../../components/ui.jsx';
 import { StatCards, DashTabs, QueueSteps, QuickActionsPanel } from '../components/DashboardKit.jsx';
 import { patientApi, confirmApi, prescriptionApi } from '../api.js';
-import { localDateKey } from '../../../utils/localDate.js';
+import { localDateKey, dayKey } from '../../../utils/localDate.js';
 
 const today = () => localDateKey();
 const fmtTime = (d) => (d ? new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-');
@@ -43,7 +43,7 @@ export default function DoctorDashboard() {
     ]).then(([p, c, pr]) => {
       setPatients(p);
       setQueue(c);
-      setPrescriptionsToday(pr.filter((x) => (x.CreatedAt || '').slice(0, 10) === today()).length);
+      setPrescriptionsToday(pr.filter((x) => dayKey(x.CreatedAt) === today()).length);
       setLoading(false);
     });
   }, []);

@@ -122,6 +122,7 @@ export default function PrescriptionPrint() {
       medicineName: item.MedicineName || '',
       timing: item.Frequency ? item.Frequency.split(',').map((v) => v.trim()).filter(Boolean) : [],
       food: item.Instructions ? item.Instructions.split(',').map((v) => v.trim()).filter((v) => FOOD.includes(v)) : [],
+      dosage: item.Dosage || '',
       days: item.Duration?.match(/\d+/)?.[0] || '',
     })) : [{ ...emptyEditItem }]);
     setIsEditing(true);
@@ -147,6 +148,7 @@ export default function PrescriptionPrint() {
           medicineName: it.medicineName.trim(),
           frequency: it.timing.join(', '),
           instructions: it.food.join(', '),
+          dosage: it.dosage || '',
           duration: it.days ? `${it.days} day(s)` : '',
         }));
       await prescriptionApi.update(prescription.PrescriptionId, { notes: editNotes, items: payloadItems });

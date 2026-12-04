@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Printer, Calendar, Save, FileText } from 'lucide-react';
 import { PageHeader, CardHeader, Spinner, EmptyState, Toast } from '../../../../components/ui.jsx';
-import { PrescriptionHeader, PrescriptionFooter, PrescriptionPageSize } from '../../components/PrescriptionLetterhead.jsx';
 import PrescriptionReportPrint from '../../components/PrescriptionReportPrint.jsx';
+import CommonBillPrint, { useLetterPadHeader } from '../../components/CommonBillPrint.jsx';
 import { useToast } from '../../../../hooks/useToast.js';
 import { billingApi, clinicApi, employeeApi, patientApi, prescriptionApi, vitalApi } from '../../api.js';
 import { localDateKey } from '../../../../utils/localDate.js';
@@ -33,6 +33,8 @@ export default function BillingPatientBill() {
   const [printRx, setPrintRx] = useState(null);
   const [printingRxId, setPrintingRxId] = useState(null);
   const [defaultDoctorFee, setDefaultDoctorFee] = useState(0);
+  // Hospital header strip cut from the saved letter pad (same as Common Bill).
+  const billHeader = useLetterPadHeader(clinic?.PrescriptionAttachment || '');
 
   useEffect(() => {
     clinicApi.get()
@@ -55,7 +57,10 @@ export default function BillingPatientBill() {
       setRows(res.rows.map((r) => ({
         ...r,
         doctorFeesInput: String(r.billId ? r.doctorFees : (fee || r.doctorFees || '')),
-        extraFeesInput: String(r.extraFees || ''),
+        // Medical Fee defaults to the prescription's medicine amount (MRP × qty) until saved.
+        extraFeesInput: String(r.billId ? (r.extraFees || '') : (r.medicineAmount || r.extraFees || '')),
+        // Lab Fee defaults to the net fee of that day's prescribed lab tests until saved.
+        labFeesInput: String(r.billId ? (r.labFees || '') : (r.labAmount || r.labFees || '')),
       })));
     } catch (err) {
       show(err.response?.data?.error || 'Failed to load patient bill', 'error');
@@ -92,6 +97,7 @@ export default function BillingPatientBill() {
         date,
         doctorFees: Number(row.doctorFeesInput) || 0,
         extraFees: Number(row.extraFeesInput) || 0,
+        labFees: Number(row.labFeesInput) || 0,
         notes: row.notes || '',
       });
       show(`Saved fees for ${row.name}`, 'success');
@@ -119,6 +125,12 @@ export default function BillingPatientBill() {
     window.addEventListener('afterprint', onAfterPrint);
     return () => window.removeEventListener('afterprint', onAfterPrint);
   }, []);
+
+  // Print one patient's bill; the owner's name comes from the patient record.
+  const printBillFor = async (row) => {
+    const pet = await patientApi.get(row.patientId).catch(() => null);
+    setPrintPatient({ ...row, ownerName: pet?.OwnerName || '' });
+  };
 
   // Print that day's prescription for a patient, laid out exactly like
   // Examine > Print (letter pad header, vitals, examination, medicines).
@@ -151,7 +163,9 @@ export default function BillingPatientBill() {
 
   const totalDoctorFees = rows.reduce((sum, r) => sum + (Number(r.doctorFeesInput) || 0), 0);
   const totalExtraFees = rows.reduce((sum, r) => sum + (Number(r.extraFeesInput) || 0), 0);
-  const grandTotal = totalDoctorFees + totalExtraFees;
+  const totalLabFees = rows.reduce((sum, r) => sum + (Number(r.labFeesInput) || 0), 0);
+  const grandTotal = totalDoctorFees + totalExtraFees + totalLabFees;
+  const rowTotal = (r) => (Number(r.doctorFeesInput) || 0) + (Number(r.extraFeesInput) || 0) + (Number(r.labFeesInput) || 0);
 
   return (
     <div>
@@ -190,13 +204,14 @@ export default function BillingPatientBill() {
                     <th className="px-2.5 py-1.5">Status</th>
                     <th className="px-2.5 py-1.5 text-right">Doctor Fees</th>
                     <th className="px-2.5 py-1.5 text-right">Medical Fee</th>
+                    <th className="px-2.5 py-1.5 text-right">Lab Fee</th>
                     <th className="px-2.5 py-1.5 text-right">Total</th>
                     <th className="no-print rounded-r-lg px-2.5 py-1.5 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((r) => {
-                    const total = (Number(r.doctorFeesInput) || 0) + (Number(r.extraFeesInput) || 0);
+                    const total = rowTotal(r);
                     return (
                       <tr key={r.patientId} className="table-row">
                         <td className="px-2.5 py-1">
@@ -228,6 +243,15 @@ export default function BillingPatientBill() {
                             placeholder="0.00"
                           />
                         </td>
+                        <td className="px-2.5 py-1 text-right">
+                          <input
+                            type="number" min="0" step="0.01"
+                            className="input w-24 py-1.5 text-right"
+                            value={r.labFeesInput}
+                            onChange={(e) => updateRow(r.patientId, 'labFeesInput', e.target.value)}
+                            placeholder="0.00"
+                          />
+                        </td>
                         <td className="px-2.5 py-1 text-right font-semibold text-slate-800">{fmtMoney(total)}</td>
                         <td className="no-print px-2.5 py-1">
                           <div className="flex justify-end gap-1">
@@ -236,14 +260,14 @@ export default function BillingPatientBill() {
                               className="btn-ghost !p-1.5 text-brand-600 hover:bg-brand-50"
                               onClick={() => saveRow(r)}
                               disabled={savingId === r.patientId}
-                              title="Save Doctor Fees / Medical Fee"
+                              title="Save Doctor Fees / Medical Fee / Lab Fee"
                             >
                               <Save size={15} />
                             </button>
                             <button
                               type="button"
                               className="btn-ghost !p-1.5 text-teal-600 hover:bg-teal-50"
-                              onClick={() => setPrintPatient(r)}
+                              onClick={() => printBillFor(r)}
                               title="Print this patient's bill"
                             >
                               <Printer size={15} />
@@ -268,6 +292,7 @@ export default function BillingPatientBill() {
                     <td className="px-2.5 py-1" colSpan={4}>Total ({rows.length} patients)</td>
                     <td className="px-2.5 py-1 text-right">{fmtMoney(totalDoctorFees)}</td>
                     <td className="px-2.5 py-1 text-right">{fmtMoney(totalExtraFees)}</td>
+                    <td className="px-2.5 py-1 text-right">{fmtMoney(totalLabFees)}</td>
                     <td className="px-2.5 py-1 text-right">{fmtMoney(grandTotal)}</td>
                     <td className="no-print px-2.5 py-1"></td>
                   </tr>
@@ -276,57 +301,29 @@ export default function BillingPatientBill() {
             </div>
           )}
           <p className="no-print mt-4 text-xs text-ink-400">
-            Doctor Fees defaults from the registered Doctor Fee until saved, and Medical Fee is entered per patient — adjust either and save with the button on each row.
+            Doctor Fees defaults from the registered Doctor Fee until saved, and Medical Fee defaults to that day's prescription (each medicine's MRP × timings × days), and Lab Fee to the net fee of that day's prescribed lab tests — adjust either and save with the button on each row.
             Use the print icon on a row to print that patient's bill on its own, with the clinic letterhead.
           </p>
         </div>
       )}
 
       {printPatient && (
-        <div className="hidden print:block">
-          <PrescriptionPageSize height={clinic?.PageHeight} width={clinic?.PageWidth} />
-          <div className="print-prescription card">
-            <PrescriptionHeader
-              doctorName={clinic?.DoctorName}
-              clinicName={clinic?.Name}
-              email={clinic?.Email}
-              contactNo={clinic?.ContactNo}
-              address={clinic?.Address}
-              logo={clinic?.Logo}
-            />
-
-            <div className="grid grid-cols-1 gap-2 border-b border-ink-100 py-4 text-sm sm:grid-cols-2">
-              <p><span className="font-semibold">Patient Name:</span> {printPatient.name}</p>
-              <p className="text-right"><span className="font-semibold">Token No:</span> {printPatient.tokenNo ?? '-'}</p>
-              <p><span className="font-semibold">Age:</span> {printPatient.age ?? '-'}</p>
-              <p className="text-right"><span className="font-semibold">Date:</span> {new Date(`${date}T00:00:00`).toLocaleDateString()}</p>
-            </div>
-
-            <div className="py-4">
-              <h2 className="font-semibold text-ink-800">Bill Details</h2>
-              <table className="mt-3 w-full border-collapse text-left text-sm">
-                <tbody>
-                  <tr className="border-b border-ink-100">
-                    <td className="py-2">Doctor Fees</td>
-                    <td className="py-2 text-right">{fmtMoney(printPatient.doctorFeesInput)}</td>
-                  </tr>
-                  <tr className="border-b border-ink-100">
-                    <td className="py-2">Medical Fee</td>
-                    <td className="py-2 text-right">{fmtMoney(printPatient.extraFeesInput)}</td>
-                  </tr>
-                  <tr className="text-base font-semibold text-ink-800">
-                    <td className="py-2">Total</td>
-                    <td className="py-2 text-right">
-                      {fmtMoney((Number(printPatient.doctorFeesInput) || 0) + (Number(printPatient.extraFeesInput) || 0))}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <PrescriptionFooter clinicName={clinic?.Name} address={clinic?.Address} contactNo={clinic?.ContactNo} />
-          </div>
-        </div>
+        // Same A4 bill as Billing > Common Bill: letter pad hospital header strip on top.
+        <CommonBillPrint
+          headerImage={billHeader}
+          bill={{
+            billNo: printPatient.billId,
+            date,
+            patientName: printPatient.name,
+            ownerName: printPatient.ownerName,
+            mobileNo: printPatient.mobileNo,
+            items: [
+              { name: 'Doctor Fees', amount: printPatient.doctorFeesInput },
+              { name: 'Medical Fee', amount: printPatient.extraFeesInput },
+              { name: 'Lab Fee', amount: printPatient.labFeesInput },
+            ],
+          }}
+        />
       )}
 
       {printRx && (

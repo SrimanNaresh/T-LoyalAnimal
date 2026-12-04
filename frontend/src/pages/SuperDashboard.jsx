@@ -12,6 +12,7 @@ import { patientApi, confirmApi, prescriptionApi, billingApi } from '../modules/
 import { dashboardApi as pharmacyDashboardApi } from '../modules/pharmacy/api.js';
 import { dashboardApi as labDashboardApi } from '../modules/lab/api.js';
 import { StatCards, QueueSteps } from '../modules/clinic/components/DashboardKit.jsx';
+import { dayKey } from '../utils/localDate.js';
 
 // Admin / Super Admin home: plan and validity, today's figures for every
 // module, the clinic queue, pharmacy alerts and the latest activity across
@@ -82,9 +83,9 @@ export default function SuperDashboard() {
     ]);
     setClinic({
       patients: patients.length,
-      newToday: patients.filter((p) => String(p.CreatedAt || '').slice(0, 10) === d).length,
+      newToday: patients.filter((p) => dayKey(p.CreatedAt) === d).length,
       queue,
-      prescriptionsToday: rx.filter((x) => String(x.CreatedAt || '').slice(0, 10) === d).length,
+      prescriptionsToday: rx.filter((x) => dayKey(x.CreatedAt) === d).length,
       revenueToday: bill.totalAmount || 0,
     });
     setPharmacy(ph);

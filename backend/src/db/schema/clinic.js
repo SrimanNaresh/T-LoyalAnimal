@@ -225,6 +225,10 @@ CREATE TABLE PatientBill (
 IF NOT EXISTS (SELECT * FROM sys.columns WHERE Name='DoctorId' AND Object_ID=Object_ID('PatientBill'))
     ALTER TABLE PatientBill ADD DoctorId INT NULL;
 
+-- Lab Fee on the Patient Bill (defaults to the net fee of that day's prescribed lab tests).
+IF COL_LENGTH('dbo.PatientBill','LabFees') IS NULL
+    ALTER TABLE PatientBill ADD LabFees DECIMAL(10,2) NOT NULL CONSTRAINT DF_PatientBill_LabFees DEFAULT 0;
+
 IF NOT EXISTS (SELECT * FROM sys.foreign_keys WHERE name='FK_PatientBill_Doctor')
     ALTER TABLE PatientBill ADD CONSTRAINT FK_PatientBill_Doctor FOREIGN KEY (DoctorId)
         REFERENCES Employee(EmployeeId) ON DELETE SET NULL;

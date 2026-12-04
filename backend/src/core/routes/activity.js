@@ -25,7 +25,7 @@ router.get('/', adminOnly, async (req, res) => {
         FROM Prescription pr JOIN Patient p ON p.PatientId = pr.PatientId ORDER BY pr.CreatedAt DESC
         UNION ALL
         SELECT TOP (@lim) 'clinic', 'Patient bill', p.Name, 'Bill date ' + CONVERT(VARCHAR(10), b.BillDate, 105), b.UpdatedAt,
-               ISNULL(b.DoctorFees, 0) + ISNULL(b.ExtraFees, 0)
+               ISNULL(b.DoctorFees, 0) + ISNULL(b.ExtraFees, 0) + ISNULL(b.LabFees, 0)
         FROM PatientBill b JOIN Patient p ON p.PatientId = b.PatientId ORDER BY b.UpdatedAt DESC
         UNION ALL
         SELECT TOP (@lim) 'pharmacy', 'Sale', ISNULL(h.CustomerName, 'Walk-in'), ${docNoSql('S', 'h.SalesBillingId')}, h.CreatedAt, h.TotalAmount

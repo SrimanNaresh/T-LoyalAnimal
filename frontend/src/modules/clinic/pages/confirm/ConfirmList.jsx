@@ -10,7 +10,14 @@ import { localDateKey } from '../../../../utils/localDate.js';
 const today = () => localDateKey();
 // Always Indian Standard Time, regardless of the viewing device's own timezone —
 // and uppercase AM/PM, matching the convention Indian systems use (not "pm").
-const fmtTime = (d) => (d ? new Date(d).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }).toUpperCase() : '-');
+// Confirmed column: date and time, e.g. "04-12-2026 02:15 AM" (IST).
+const fmtTime = (d) => {
+  if (!d) return '-';
+  const dt = new Date(d);
+  const date = dt.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Kolkata' }).replace(/\//g, '-');
+  const time = dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }).toUpperCase();
+  return `${date} ${time}`;
+};
 
 // Status badge colors. Status is advanced automatically by actions (not manually).
 // Confirm -> Pre-Examine -> Examine -> Billing -> Completed
