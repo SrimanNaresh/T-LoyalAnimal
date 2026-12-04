@@ -23,6 +23,8 @@ const TIMINGS = [
   { full: 'Night', short: 'N' },
 ];
 const FOOD = ['AF', 'BF']; // AF = After Food, BF = Before Food
+// Desktop columns of the medicine rows: Medicine | M/A/E/N | AF/BF | Dosage | Days | add/remove.
+const MED_GRID = 'lg:grid-cols-[minmax(0,1fr)_210px_120px_120px_90px_76px]';
 const emptyItem = { medicineName: '', timing: [], food: [], dosage: '', days: '' };
 // M/A/E/N -> "1-0-0-1" style code for the printed prescription table.
 const timingToCode = (timing) => TIMINGS.map((t) => (timing.includes(t.full) ? '1' : '0')).join('-');
@@ -701,18 +703,19 @@ export default function Prescription() {
                 {/* Medication rows (editing UI; replaced by a clean read-only table on print) */}
                 <div className="no-print space-y-3">
                   {/* Column labels (desktop) */}
-                  <div className="hidden gap-3 px-1 text-xs font-semibold uppercase tracking-wide text-ink-400 lg:flex">
-                    <div className="flex-1">Medicine</div>
-                    <div className="w-[180px] text-brand-600">M / A / E / N *</div>
-                    <div className="w-[100px] text-amber-600">AF / BF *</div>
-                    <div className="w-[110px]">Dosage</div>
-                    <div className="w-[90px]">Days *</div>
-                    <div className="w-[68px]" />
+                  {/* Header and rows share MED_GRID so every column lines up, whatever the medicine name's length. */}
+                  <div className={`hidden gap-3 border border-transparent px-3 text-xs font-semibold uppercase tracking-wide text-ink-400 lg:grid ${MED_GRID}`}>
+                    <div>Medicine</div>
+                    <div className="text-brand-600">M / A / E / N *</div>
+                    <div className="text-amber-600">AF / BF *</div>
+                    <div>Dosage</div>
+                    <div>Days *</div>
+                    <div />
                   </div>
 
                   {items.map((it, i) => (
-                    <div key={i} className="flex flex-col gap-3 rounded-lg border border-ink-100 bg-ink-50/40 p-3 lg:flex-row lg:items-center">
-                      <div className="flex-1">
+                    <div key={i} className={`flex flex-col gap-3 rounded-lg border border-ink-100 bg-ink-50/40 p-3 lg:grid lg:items-center ${MED_GRID}`}>
+                      <div className="min-w-0">
                         <SearchSelect
                           value={it.medicineName}
                           onChange={(v) => updateItem(i, 'medicineName', v)}
@@ -730,7 +733,7 @@ export default function Prescription() {
                           affect the existing multi-column layout there). */}
                       <div className="flex flex-col gap-3 lg:contents">
                         {/* Timing checkboxes (short labels) */}
-                        <div className="flex shrink-0 gap-3 rounded-lg border border-brand-100 bg-brand-50/50 px-3 py-2 lg:w-[180px] lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
+                        <div className="flex shrink-0 gap-3 rounded-lg border border-brand-100 bg-brand-50/50 px-3 py-2 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
                           {TIMINGS.map((t) => (
                             <label key={t.full} title={t.full} className="flex cursor-pointer items-center gap-1 text-sm font-medium text-brand-700">
                               <input
@@ -747,7 +750,7 @@ export default function Prescription() {
                         <div className="overflow-x-auto lg:contents">
                           <div className="flex min-w-max items-center gap-3 lg:contents">
                             {/* AF / BF checkboxes */}
-                            <div className="flex shrink-0 gap-3 rounded-lg border border-amber-100 bg-amber-50/50 px-3 py-2 lg:w-[100px] lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
+                            <div className="flex shrink-0 gap-3 rounded-lg border border-amber-100 bg-amber-50/50 px-3 py-2 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
                               {FOOD.map((f) => (
                                 <label key={f} className="flex cursor-pointer items-center gap-1.5 text-sm text-amber-700">
                                   <input
@@ -762,7 +765,7 @@ export default function Prescription() {
                             </div>
 
                             {/* Dosage (optional, free text, e.g. 1 tab / 5 ml) */}
-                            <div className="w-[110px] shrink-0">
+                            <div className="w-[110px] shrink-0 lg:w-auto">
                               <input
                                 type="text"
                                 className="input"
@@ -773,7 +776,7 @@ export default function Prescription() {
                             </div>
 
                             {/* Days */}
-                            <div className="w-[90px] shrink-0">
+                            <div className="w-[90px] shrink-0 lg:w-auto">
                               <input
                                 type="number"
                                 min="1"
