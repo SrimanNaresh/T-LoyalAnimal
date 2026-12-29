@@ -1,4 +1,5 @@
 import { useLetterPadHeader, HEADER_PRESCRIPTION, DOCTOR_NAME_BOXES } from './CommonBillPrint.jsx';
+import { fmtPetAge } from '../config/letterPadParameters.js';
 import { VitalTable, SectionTitle, Value, th, td, labelTd } from './HistoryReportDay.jsx';
 
 // Printed prescription in the same report pattern as Patient History:
@@ -18,6 +19,8 @@ const fmtDate = (v) => {
 export default function PrescriptionReportPrint({ letterPadImage, patient, age, vitals, rx, meds = [], date }) {
   const headerImage = useLetterPadHeader(letterPadImage, HEADER_PRESCRIPTION, DOCTOR_NAME_BOXES);
   const petName = patient?.Name || `${patient?.OwnerName || 'Owner'}'s pet`;
+  // The pet record has the age unit; the bare `age` prop is the fallback.
+  const ageText = patient?.Age != null ? fmtPetAge(patient) : age;
   const species = [patient?.Species, patient?.Breed].filter(Boolean).join(' / ');
 
   return (
@@ -38,7 +41,7 @@ export default function PrescriptionReportPrint({ letterPadImage, patient, age, 
           <tr>
             <td className={labelTd}>Species / Breed</td><td className={td}><Value v={species} /></td>
             <td className={labelTd}>Age / Gender</td>
-            <td className={td}><Value v={[age, patient?.Gender].filter((x) => x != null && x !== '').join(' / ')} /></td>
+            <td className={td}><Value v={[ageText, patient?.Gender].filter((x) => x != null && x !== '').join(' / ')} /></td>
           </tr>
         </tbody>
       </table>

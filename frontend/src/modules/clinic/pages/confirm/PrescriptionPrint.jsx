@@ -7,6 +7,7 @@ import PrescriptionPrintable from '../../components/PrescriptionPrintable.jsx';
 import SearchSelect from '../../../../components/SearchSelect.jsx';
 import { useToast } from '../../../../hooks/useToast.js';
 import { clinicApi, prescriptionApi, patientApi } from '../../api.js';
+import { fmtPetAge } from '../../config/letterPadParameters.js';
 import { linkApi } from '../../../../api/client.js';
 
 const fmt = (date) => (date ? new Date(date).toLocaleString() : '-');
@@ -31,7 +32,7 @@ const FOOD = ['AF', 'BF']; // AF = After Food, BF = Before Food
 const emptyEditItem = { medicineName: '', timing: [], food: [], days: '' };
 
 // Sample patient/prescription so the letterhead + table format can be checked without a real patient.
-const samplePatient = { Name: 'Sample Patient', PatientId: '0000', MobileNo: '98765 43210', Age: '32' };
+const samplePatient = { Name: 'Sample Patient', PatientId: '0000', MobileNo: '98765 43210', Age: '3 Years' };
 const samplePrescription = {
   CreatedAt: new Date().toISOString(),
   Notes: 'Sample notes for letterhead preview.',
@@ -92,7 +93,7 @@ export default function PrescriptionPrint() {
 
   const prescriptions = history?.prescriptions || [];
   const effectiveSelected = previewMode ? samplePatient : selected;
-  const effectiveAge = previewMode ? samplePatient.Age : patientDetails?.Age;
+  const effectiveAge = previewMode ? samplePatient.Age : patientDetails?.Age != null ? fmtPetAge(patientDetails) : null;
   const prescription = previewMode ? samplePrescription : prescriptions[0];
   const patientNameParameter = effectiveSelected?.Name || '';
   const canManage = !previewMode && !!prescription?.PrescriptionId;

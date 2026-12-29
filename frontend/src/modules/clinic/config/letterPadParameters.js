@@ -139,8 +139,12 @@ export const fmtVitalValue = (def, vitals) => {
 // Pet fields read from the Patient record (GET /patients/:id), so callers pass
 // the full row; PatientName is also accepted for the pet's name.
 const val = (v) => (v == null || String(v).trim() === '' ? '-' : String(v));
-export const fmtPetAge = (patient) =>
-  patient?.Age == null ? '-' : `${patient.Age} ${['Months', 'Days'].includes(patient.AgeUnit) ? patient.AgeUnit : 'Years'}`;
+// Age with its unit: "3 Years", "1 Month", "10 Days" (no unit saved = Years).
+export const fmtPetAge = (patient) => {
+  if (patient?.Age == null) return '-';
+  const unit = ['Months', 'Days'].includes(patient.AgeUnit) ? patient.AgeUnit : 'Years';
+  return `${patient.Age} ${Number(patient.Age) === 1 ? unit.slice(0, -1) : unit}`;
+};
 export const PATIENT_FIELD_GETTERS = {
   PatientId: (p) => (p?.PatientId != null ? `P-${p.PatientId}` : '-'),
   PatientName: (p) => val(p?.Name ?? p?.PatientName),

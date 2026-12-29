@@ -9,6 +9,7 @@ import PatientPicker from '../../components/PatientPicker.jsx';
 import HistoryReportDay from '../../components/HistoryReportDay.jsx';
 import PetVitalFields from '../../components/PetVitalFields.jsx';
 import { PET_VITAL_FIELDS, petVitalsFromRow, petVitalsPayload } from '../../config/petVitals.js';
+import { fmtPetAge } from '../../config/letterPadParameters.js';
 import SearchSelect from '../../../../components/SearchSelect.jsx';
 import { useToast } from '../../../../hooks/useToast.js';
 import { prescriptionApi, confirmApi, clinicApi, patientApi, patientDocumentApi, vitalApi } from '../../api.js';
@@ -152,7 +153,7 @@ export default function Prescription() {
   useEffect(() => {
     if (!selected) { setPetRecord(null); return setPatientAge(null); }
     patientApi.get(selected.PatientId)
-      .then((p) => { setPatientAge(p.Age); setPetRecord(p); })
+      .then((p) => { setPatientAge(p.Age != null ? fmtPetAge(p) : null); setPetRecord(p); })
       .catch(() => { setPatientAge(null); setPetRecord(null); });
   }, [selected]);
 
