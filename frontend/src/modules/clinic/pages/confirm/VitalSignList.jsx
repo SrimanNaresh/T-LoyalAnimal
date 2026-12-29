@@ -4,10 +4,16 @@ import { Spinner, EmptyState, Modal, Toast, CardHeader } from '../../../../compo
 import { useToast } from '../../../../hooks/useToast.js';
 import { vitalApi } from '../../api.js';
 import PetVitalFields from '../../components/PetVitalFields.jsx';
-import { PET_VITAL_FIELDS, petVitalsFromRow, petVitalsPayload } from '../../config/petVitals.js';
+import { PET_VITAL_FIELDS, vitalDisplay, petVitalsFromRow, petVitalsPayload } from '../../config/petVitals.js';
 import { localDateKey } from '../../../../utils/localDate.js';
 
 const TABLE_FIELDS = PET_VITAL_FIELDS.filter((f) => f.short);
+
+const cellText = (f, row) => {
+  const { value, unit } = vitalDisplay(f.col, row[f.col], f.unit);
+  if (value == null) return '-';
+  return f.key === 'temperature' ? `${value} ${unit}` : value;
+};
 
 const fmt = (d) => (d ? new Date(d).toLocaleString() : '-');
 const today = () => localDateKey();
@@ -88,7 +94,7 @@ export default function VitalSignList() {
                       </p>
                       <p className="text-xs text-slate-400">{[r.OwnerName, r.MobileNo].filter(Boolean).join(' · ') || '-'}</p>
                     </td>
-                    {TABLE_FIELDS.map((f) => <td key={f.key} className="px-2.5 py-1 text-slate-500">{r[f.col] ?? '-'}</td>)}
+                    {TABLE_FIELDS.map((f) => <td key={f.key} className="px-2.5 py-1 text-slate-500">{cellText(f, r)}</td>)}
                     <td className="px-2.5 py-1 text-xs text-slate-400">{fmt(r.RecordedAt)}</td>
                     <td className="px-2.5 py-1">
                       <div className="flex justify-end">

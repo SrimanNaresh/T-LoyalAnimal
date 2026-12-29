@@ -86,7 +86,7 @@ export default function PatientList() {
                     <td className="px-2.5 py-1 font-medium text-slate-700">{r.Name || <span className="font-normal italic text-slate-400">Unnamed</span>}</td>
                     <td className="px-2.5 py-1 text-slate-500">{[r.Species, r.Breed].filter(Boolean).join(' · ') || '-'}</td>
                     <td className="px-2.5 py-1 text-slate-500">{r.Gender || '-'}</td>
-                    <td className="px-2.5 py-1 text-slate-500">{r.Age != null ? `${r.Age} ${r.AgeUnit === 'Months' ? 'mo' : 'yr'}` : '-'}</td>
+                    <td className="px-2.5 py-1 text-slate-500">{r.Age != null ? `${r.Age} ${{ Months: 'mo', Days: 'days' }[r.AgeUnit] || 'yr'}` : '-'}</td>
                     <td className="px-2.5 py-1 text-slate-500">{r.OwnerName || '-'}</td>
                     <td className="px-2.5 py-1 text-slate-500">{r.MobileNo || '-'}</td>
                     <td className="px-2.5 py-1">

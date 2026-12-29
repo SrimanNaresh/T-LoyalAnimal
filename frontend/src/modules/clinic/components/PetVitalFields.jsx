@@ -1,4 +1,4 @@
-import { PET_VITAL_FIELDS } from '../config/petVitals.js';
+import { PET_VITAL_FIELDS, TEMPERATURE_UNITS, setTemperatureUnit, switchTemperature } from '../config/petVitals.js';
 
 const byKind = (kind) => PET_VITAL_FIELDS.filter((f) => f.kind === kind);
 
@@ -12,7 +12,7 @@ const byKind = (kind) => PET_VITAL_FIELDS.filter((f) => f.kind === kind);
 export default function PetVitalFields({ values, onChange, idPrefix = 'pv', compact = false, withComments = false, singleRow = false }) {
   const set = (key) => (e) => onChange(key, e.target.value);
 
-  const shortLabel = (f) => (f.short && f.unit ? `${f.short} (${f.unit})` : f.short && f.kind === 'number' ? f.short : f.label);
+  const shortLabel = (f) => (f.short && f.unit && f.key !== 'temperature' ? `${f.short} (${f.unit})` : f.short && f.kind === 'number' ? f.short : f.label);
 
   const renderInput = (f) => (
     <div key={f.key} className="min-w-0">
@@ -39,6 +39,42 @@ export default function PetVitalFields({ values, onChange, idPrefix = 'pv', comp
     </div>
   );
 
+  const tempUnit = values.temperatureUnit || 'C';
+  const changeTempUnit = (e) => {
+    const next = e.target.value;
+    setTemperatureUnit(next);
+    onChange('temperature', switchTemperature(values.temperature, tempUnit, next));
+    onChange('temperatureUnit', next);
+  };
+
+  // Temperature is one box: the reading with its °C / °F dropdown inside.
+  const renderTemperature = (f) => (
+    <div key={f.key} className="min-w-0">
+      <label className="label" htmlFor={`${idPrefix}-${f.key}`}>{singleRow ? shortLabel(f) : f.label}</label>
+      <div className="relative">
+        <input
+          id={`${idPrefix}-${f.key}`}
+          type="number"
+          step={f.step}
+          min="0"
+          className={`input ${singleRow ? 'pl-2' : ''} !pr-12 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
+          value={values[f.key] ?? ''}
+          onChange={set(f.key)}
+          placeholder={singleRow ? '' : tempUnit === 'F' ? 'e.g. 101.3' : f.placeholder}
+        />
+        <select
+          aria-label="Temperature unit"
+          className="absolute inset-y-px right-px w-11 cursor-pointer rounded-r-lg border-0 border-l border-slate-200 bg-slate-50 px-0.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
+          value={tempUnit}
+          onChange={changeTempUnit}
+        >
+          {TEMPERATURE_UNITS.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}
+        </select>
+      </div>
+    </div>
+  );
+  const renderField = (f) => (f.key === 'temperature' ? renderTemperature(f) : renderInput(f));
+
   const readings = PET_VITAL_FIELDS.filter((f) => ['number'].includes(f.kind) || (f.kind === 'text' && !f.options));
   const findings = byKind('text').filter((f) => f.options);
 
@@ -46,12 +82,12 @@ export default function PetVitalFields({ values, onChange, idPrefix = 'pv', comp
     <div className="space-y-2">
       {singleRow ? (
         <div className="grid grid-cols-2 gap-x-2 gap-y-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-11">
-          {[...readings, ...findings].map(renderInput)}
+          {[...readings, ...findings].map(renderField)}
         </div>
       ) : (
         <>
           <div className={`grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 ${compact ? 'lg:grid-cols-3' : 'lg:grid-cols-7'}`}>
-            {readings.map(renderInput)}
+            {readings.map(renderField)}
           </div>
           <div className={`grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 ${compact ? '' : 'lg:grid-cols-4'}`}>
             {findings.map(renderInput)}

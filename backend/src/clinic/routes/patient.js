@@ -15,7 +15,7 @@ function readReferral(body) {
 }
 
 const GENDERS = ['Male', 'Female'];
-const AGE_UNITS = ['Years', 'Months'];
+const AGE_UNITS = ['Years', 'Months', 'Days'];
 const clean = (v) => (v ?? '').toString().trim() || null;
 
 // Pet details: the Patient row is the pet, MobileNo is the owner's mobile.

@@ -11,7 +11,6 @@ import { vitalApi, patientDocumentApi } from '../../api.js';
 import { buildPdfFromImages } from '../../utils/imagesToPdf.js';
 import { localDateKey } from '../../../../utils/localDate.js';
 
-const empty = emptyPetVitals();
 const petLabel = (p) => p?.Name || `${p?.OwnerName || 'Owner'}'s pet`;
 const todayStr = () => localDateKey();
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN') : '-');
@@ -23,7 +22,7 @@ export default function VitalSign() {
   const navigate = useNavigate();
   const { toast, show } = useToast();
   const [selected, setSelected] = useState(location.state?.patient || null);
-  const [form, setForm] = useState(empty);
+  const [form, setForm] = useState(emptyPetVitals);
   const [saving, setSaving] = useState(false);
   const [editingVitalId, setEditingVitalId] = useState(null);
 
@@ -32,7 +31,7 @@ export default function VitalSign() {
   // as Doctor's Medications, so Save updates that record rather than
   // creating a duplicate for the same day.
   useEffect(() => {
-    if (!selected) { setForm(empty); setEditingVitalId(null); return; }
+    if (!selected) { setForm(emptyPetVitals()); setEditingVitalId(null); return; }
     vitalApi.list({ patientId: selected.PatientId, date: todayStr() })
       .then((rows) => {
         const todays = rows?.[0];
@@ -40,11 +39,11 @@ export default function VitalSign() {
           setForm(petVitalsFromRow(todays));
           setEditingVitalId(todays.VitalId);
         } else {
-          setForm(empty);
+          setForm(emptyPetVitals());
           setEditingVitalId(null);
         }
       })
-      .catch(() => { setForm(empty); setEditingVitalId(null); });
+      .catch(() => { setForm(emptyPetVitals()); setEditingVitalId(null); });
   }, [selected]);
 
   // Attachments (lab reports, scans, etc.) — saved to the same Patient

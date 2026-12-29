@@ -27,15 +27,17 @@ router.get('/', async (req, res) => {
 // Follow-up patients: one row per patient, taken from their most recent
 // prescription that has a NextVisitDate set (an older, already-superseded
 // follow-up date is ignored once a newer prescription is written).
-// Optional ?date=YYYY-MM-DD filters to a single next-visit date;
+// Optional ?from= / ?to= (YYYY-MM-DD, inclusive) limit the next-visit date;
+// ?date= is a single day;
 // ?search= matches patient name or mobile.
 router.get('/follow-up', async (req, res) => {
   try {
-    const { date, search } = req.query;
+    const { date, from, to, search } = req.query;
     const pool = await getPool();
     const result = await pool
       .request()
-      .input('date', sql.Date, date || null)
+      .input('from', sql.Date, date || from || null)
+      .input('to', sql.Date, date || to || null)
       .input('search', sql.NVarChar, search ? `%${search}%` : null)
       .query(`
         WITH ranked AS (
@@ -49,9 +51,10 @@ router.get('/follow-up', async (req, res) => {
         SELECT PrescriptionId, PatientId, Name, MobileNo, LastVisitDate, NextVisitDate
         FROM ranked
         WHERE rn = 1
-          AND (@date IS NULL OR NextVisitDate = @date)
+          AND (@from IS NULL OR NextVisitDate >= @from)
+          AND (@to IS NULL OR NextVisitDate <= @to)
           AND (@search IS NULL OR Name LIKE @search OR MobileNo LIKE @search)
-        ORDER BY NextVisitDate ASC
+        ORDER BY NextVisitDate ASC, Name ASC
       `);
     res.json(result.recordset);
   } catch (err) {

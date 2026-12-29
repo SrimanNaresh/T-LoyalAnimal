@@ -16,6 +16,8 @@ const EXAM_TEXT_FIELDS = [
   ['abdominalExam', 'AbdominalExam', 1000],
   ['rectalExam', 'RectalExam', 1000],
 ];
+// Pulse, HR and RR: free text, up to 8 characters.
+const rateText = (v) => (v ?? '').toString().trim().slice(0, 8) || null;
 const EXAM_COLUMNS = EXAM_TEXT_FIELDS.map(([, col]) => col);
 
 // Pet vitals added on top of the original fields.
@@ -26,8 +28,8 @@ function addPetVitalInputs(request, body) {
     request.input(col, sql.NVarChar, v || null);
   }
   return request
-    .input('heartRate', sql.Int, body.heartRate || null)
-    .input('respiratoryRate', sql.Int, body.respiratoryRate || null)
+    .input('heartRate', sql.NVarChar, rateText(body.heartRate))
+    .input('respiratoryRate', sql.NVarChar, rateText(body.respiratoryRate))
     .input('bodyConditionScore', sql.TinyInt, Number.isInteger(bcs) && bcs >= 1 && bcs <= 9 ? bcs : null)
     .input('mucousMembrane', sql.NVarChar, MUCOUS_MEMBRANES.includes(body.mucousMembrane) ? body.mucousMembrane : null);
 }
@@ -80,7 +82,7 @@ router.post('/', async (req, res) => {
       .input('height', sql.Decimal(6, 2), height || null)
       .input('weight', sql.Decimal(6, 2), weight || null)
       .input('bloodPressure', sql.NVarChar, bloodPressure || null)
-      .input('pulseRate', sql.Int, pulseRate || null)
+      .input('pulseRate', sql.NVarChar, rateText(pulseRate))
       .input('temperature', sql.Decimal(5, 2), temperature || null)
       .input('comments', sql.NVarChar, comments || null)
       .query(`
@@ -120,7 +122,7 @@ router.put('/:id', async (req, res) => {
       .input('height', sql.Decimal(6, 2), height || null)
       .input('weight', sql.Decimal(6, 2), weight || null)
       .input('bloodPressure', sql.NVarChar, bloodPressure || null)
-      .input('pulseRate', sql.Int, pulseRate || null)
+      .input('pulseRate', sql.NVarChar, rateText(pulseRate))
       .input('temperature', sql.Decimal(5, 2), temperature || null)
       .input('comments', sql.NVarChar, comments || null)
       .query(`

@@ -248,8 +248,9 @@ export default function Prescription() {
     : todaysRx;
   const printItems = formHasContent ? printMeds : todaysRx?.items || [];
   // Vitals as typed on the Current Vital Signs tab (saved or not), in VitalSign column shape.
-  const printVitals = vitalEdit
-    ? { ...todaysVitals, ...Object.fromEntries(PET_VITAL_FIELDS.map((f) => [f.col, vitalEdit[f.key]])), Comments: vitalEdit.comments }
+  const vitalValues = vitalEdit && petVitalsPayload(vitalEdit);
+  const printVitals = vitalValues
+    ? { ...todaysVitals, ...Object.fromEntries(PET_VITAL_FIELDS.map((f) => [f.col, vitalValues[f.key]])), Comments: vitalValues.comments }
     : todaysVitals;
 
   // Today's vitals are always open for editing: load the saved values whenever they (re)load.

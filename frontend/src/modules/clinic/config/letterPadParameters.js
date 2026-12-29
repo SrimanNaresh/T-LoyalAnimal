@@ -3,7 +3,7 @@ import {
   Wind, Timer, Eye, Scan, Droplet, Smile, Stethoscope, ClipboardList, StickyNote, CalendarClock, TestTube,
   PawPrint, Dog, Users, Palette, UserRound, MapPin, Share2, Building2, Type,
 } from 'lucide-react';
-import { PET_VITAL_FIELDS } from './petVitals.js';
+import { PET_VITAL_FIELDS, vitalDisplay } from './petVitals.js';
 
 export const DEFAULT_FONT_SIZE = 12;
 export const MIN_FONT_SIZE = 8;
@@ -131,16 +131,16 @@ export const frequencyToCode = (frequency) => {
 // Printed values only — the letterhead's own position for each field says
 // what it is, so the parameter name ("Weight:", "Patient Name:") is not printed.
 export const fmtVitalValue = (def, vitals) => {
-  const v = vitals?.[def.vitalKey];
+  const { value: v, unit } = vitalDisplay(def.vitalKey, vitals?.[def.vitalKey], def.unit);
   if (!v) return '-';
-  return `${v}${def.unit ? ` ${def.unit}` : ''}`;
+  return `${v}${unit ? ` ${unit}` : ''}`;
 };
 
 // Pet fields read from the Patient record (GET /patients/:id), so callers pass
 // the full row; PatientName is also accepted for the pet's name.
 const val = (v) => (v == null || String(v).trim() === '' ? '-' : String(v));
 export const fmtPetAge = (patient) =>
-  patient?.Age == null ? '-' : `${patient.Age} ${patient.AgeUnit === 'Months' ? 'Months' : 'Years'}`;
+  patient?.Age == null ? '-' : `${patient.Age} ${['Months', 'Days'].includes(patient.AgeUnit) ? patient.AgeUnit : 'Years'}`;
 export const PATIENT_FIELD_GETTERS = {
   PatientId: (p) => (p?.PatientId != null ? `P-${p.PatientId}` : '-'),
   PatientName: (p) => val(p?.Name ?? p?.PatientName),

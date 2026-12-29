@@ -87,6 +87,13 @@ IF COL_LENGTH('dbo.VitalSign','VMM') IS NULL ALTER TABLE VitalSign ADD VMM NVARC
 IF COL_LENGTH('dbo.VitalSign','OralCavity') IS NULL ALTER TABLE VitalSign ADD OralCavity NVARCHAR(500) NULL;
 IF COL_LENGTH('dbo.VitalSign','AbdominalExam') IS NULL ALTER TABLE VitalSign ADD AbdominalExam NVARCHAR(1000) NULL;
 IF COL_LENGTH('dbo.VitalSign','RectalExam') IS NULL ALTER TABLE VitalSign ADD RectalExam NVARCHAR(1000) NULL;
+-- Pulse, HR and RR are free text (e.g. 'Normal', '120-130'); they started as INT.
+IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('dbo.VitalSign') AND name='PulseRate' AND system_type_id=TYPE_ID('int'))
+    ALTER TABLE VitalSign ALTER COLUMN PulseRate NVARCHAR(50) NULL;
+IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('dbo.VitalSign') AND name='HeartRate' AND system_type_id=TYPE_ID('int'))
+    ALTER TABLE VitalSign ALTER COLUMN HeartRate NVARCHAR(50) NULL;
+IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('dbo.VitalSign') AND name='RespiratoryRate' AND system_type_id=TYPE_ID('int'))
+    ALTER TABLE VitalSign ALTER COLUMN RespiratoryRate NVARCHAR(50) NULL;
 
 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Prescription' AND xtype='U')
 CREATE TABLE Prescription (

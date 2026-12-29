@@ -1,5 +1,5 @@
 import { Pencil, Trash2, Eye, Download, ChevronDown, Activity, Pill, Paperclip, ClipboardList } from 'lucide-react';
-import { PET_VITAL_FIELDS } from '../config/petVitals.js';
+import { PET_VITAL_FIELDS, vitalDisplay } from '../config/petVitals.js';
 
 // One date of a pet's Patient History, laid out as a printed-style report:
 // bordered "label | value" tables for vitals and examination, a numbered
@@ -57,12 +57,15 @@ export function VitalTable({ vital }) {
   );
 }
 
-const Cells = ({ r, vital }) => (
-  <>
-    <td className={labelTd}>{r.label}</td>
-    <td className={td}><Value v={vital?.[r.col]} unit={r.unit} /></td>
-  </>
-);
+const Cells = ({ r, vital }) => {
+  const { value, unit } = vitalDisplay(r.col, vital?.[r.col], r.unit);
+  return (
+    <>
+      <td className={labelTd}>{r.label}</td>
+      <td className={td}><Value v={value} unit={unit} /></td>
+    </>
+  );
+};
 
 // Summary chip for the collapsed date row.
 const Chip = ({ icon: Icon, children, on }) => (

@@ -1,6 +1,6 @@
-import { PET_VITAL_FIELDS } from '../config/petVitals.js';
+import { PET_VITAL_FIELDS, vitalDisplay } from '../config/petVitals.js';
 
-// Field label without the unit in brackets, e.g. "Temperature (°C)" -> "Temperature".
+// Field label without the unit in brackets, e.g. "Weight (kg)" -> "Weight".
 const plainLabel = (f) => f.label.replace(/\s*\(.*\)$/, '');
 const hasValue = (v) => v != null && String(v).trim() !== '';
 
@@ -11,14 +11,14 @@ const EXAMS = PET_VITAL_FIELDS.filter((f) => f.kind === 'textarea');
 const COMMENTS = { key: 'comments', col: 'Comments', label: 'Comments' };
 
 const Tile = ({ f, vital }) => {
-  const v = vital?.[f.col];
+  const { value: v, unit } = vitalDisplay(f.col, vital?.[f.col], f.unit);
   const filled = hasValue(v);
   return (
     <span className="rounded-md border border-slate-100 bg-white px-2 py-1.5 text-sm text-slate-700">
       <small className="block text-[10px] uppercase text-slate-400">{plainLabel(f)}</small>
       <strong className={filled ? 'font-semibold' : 'font-normal text-slate-300'}>
         {filled ? v : '-'}
-        {filled && f.unit && <small className="ml-0.5 font-normal text-slate-500">{f.unit}</small>}
+        {filled && unit && <small className="ml-0.5 font-normal text-slate-500">{unit}</small>}
       </strong>
     </span>
   );

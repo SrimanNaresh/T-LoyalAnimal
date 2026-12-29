@@ -4,8 +4,13 @@ import { PageHeader, Spinner, Toast } from '../../../../components/ui.jsx';
 import PatientPicker from '../../components/PatientPicker.jsx';
 import { useToast } from '../../../../hooks/useToast.js';
 import { reportApi } from '../../api.js';
+import { vitalDisplay } from '../../config/petVitals.js';
 
 const fmt = (d) => (d ? new Date(d).toLocaleString() : '-');
+const fmtTemp = (v) => {
+  const { value, unit } = vitalDisplay('Temperature', v, '°C');
+  return value == null ? '-' : `${value} ${unit}`;
+};
 
 export default function ReportMedicalHistory() {
   const { toast, show } = useToast();
@@ -77,7 +82,7 @@ export default function ReportMedicalHistory() {
                           <td className="px-3 py-2 text-slate-600">{v.Weight ?? '-'}</td>
                           <td className="px-3 py-2 text-slate-600">{v.BloodPressure || '-'}</td>
                           <td className="px-3 py-2 text-slate-600">{v.PulseRate ?? '-'}</td>
-                          <td className="px-3 py-2 text-slate-600">{v.Temperature ?? '-'}</td>
+                          <td className="px-3 py-2 text-slate-600">{fmtTemp(v.Temperature)}</td>
                           <td className="px-3 py-2 text-slate-500">{v.Comments || '-'}</td>
                         </tr>
                       ))}

@@ -175,6 +175,7 @@ export default function Patient() {
               <select className="input w-28" value={form.ageUnit} onChange={update('ageUnit')}>
                 <option value="Years">Years</option>
                 <option value="Months">Months</option>
+                <option value="Days">Days</option>
               </select>
             </div>
           </div>
